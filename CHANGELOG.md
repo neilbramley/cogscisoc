@@ -2,6 +2,23 @@
 
 ## 2027
 
+### v2.2027.1
+
+- LaTeX
+  - Set the hanging indent of the reference list in `cogsci.sty`; remove `\setlength{\bibhang}` from the `.tex` templates
+  - Load `caption` and set caption spacing
+  - Load `xurl` to improve URL formatting in references
+  - PDF metadata improvements
+  - Robustness improvements for hyperref and microtype
+  - `\cogscifinalcopy` document command now errors if used after `\begin{document}`
+  - Use `\centering` rather than the `center` environment in examples
+- Typst
+  - Bump cogsci-typst-template to v0.1.4
+    - Require Typst 0.15 or later
+    - `anonymize` now defaults to `true`, so the two-page summary template sets `anonymize: false`
+    - Mark the example table's header row with `table.header`
+    - Add alt text to the example figure for the accessibility requirements of PDF/A-3a
+
 ### v2.2027.0
 
 - Update instructions for the 2027 Conference

@@ -3,8 +3,8 @@
 %% Style file for the Annual Meeting of the Cognitive Science Society
 %%----------------------------------------------------------------------
 
-\NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{cogsci}[2026-11-21 v2.2027.0 CogSci Conference Style]
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{cogsci}[2026-12-07 v2.2027.1 CogSci Conference Style]
 
 %%======================================================================
 %% USAGE
@@ -26,7 +26,7 @@
 %%     \usepackage[twopagesummary]{cogsci}
 %%   The full paper format is anonymized by default. Set the `anonymize` option to false to show the author information.
 %%     \usepackage[anonymize=false]{cogsci}
-%%   To disable the authblk package and manually format the author information.
+%%   Use the `customauthors` option to disable the authblk package and format author information manually.
 %%     \usepackage[anonymize=false,customauthors]{cogsci} ... \author{...}
 %%
 %% SUBMISSION TYPE
@@ -38,7 +38,7 @@
 %%   anonymize, anonymize=true   Anonymous submission for review (default)
 %%   anonymize=false             Camera-ready submission with author names
 %%
-%%   The `final` option of earlier versions was removed; using it raises an error.
+%%   The `final` option of earlier versions has been removed; use anonymize=false.
 %%
 %% CONDITIONAL PACKAGE LOADING
 %%
@@ -50,7 +50,25 @@
 %%   hyperref=true, hyperref   Auto-load hyperref at end of preamble (default)
 %%   hyperref=false, nohyperref   Do not auto-load hyperref
 %%
-%%   Note: Auto-loading requires LaTeX 2020-10-01 or later.
+%%----------------------------------------------------------------------
+%% PACKAGES LOADED BY THE TEMPLATE
+%%----------------------------------------------------------------------
+%%
+%% The template loads these packages by default, so you do not need to load
+%% them yourself:
+%%   newtxtext, newtxmath   Times text and math fonts
+%%   babel, csquotes        American English hyphenation and quotation marks
+%%   authblk                author block formatting
+%%   caption                caption formatting
+%%   hyperref               hyperlinks and PDF metadata
+%%   xurl                   line breaks in long URLs
+%%
+%% To pass options to one of these packages, use \PassOptionsToPackage before
+%% \usepackage{cogsci}.
+%%
+%% References use biblatex with the APA style. Load biblatex after
+%% \usepackage{cogsci}, as the example papers do. The template warns if the
+%% references or citations do not use the APA style.
 %%
 %%----------------------------------------------------------------------
 %% USER COMMANDS
@@ -106,7 +124,7 @@
 \bool_new:N \g_cogsci_hyperref_bool                % true = auto-load hyperref
 \bool_gset_true:N \g_cogsci_hyperref_bool          % default: load hyperref
 
-%% Errors for package options cogsci does not define
+%% Errors for package options the template does not define
 \msg_new:nnn { cogsci } { removed-final }
 { The~`final`~option~was~removed~in~v2.2027.0;~use~`anonymize=false`~to~show~the~authors. }
 \msg_new:nnn { cogsci } { unknown-option } { Unknown~option~'#1'~for~package~cogsci. }
@@ -116,49 +134,62 @@
 {
   %% customauthors: enable manual author formatting (disable authblk)
   %% Takes precedence over authblk in post-processing
-  customauthors .code:n = { \bool_gset_true:N \g_cogsci_customauthors_set_bool \str_if_eq:nnTF { #1 }
-      { false } { \bool_gset_false:N \g_cogsci_customauthors_value_bool \bool_gset_false:N
-        \g_cogsci_manualauthorformatting_bool } { \bool_gset_true:N \g_cogsci_customauthors_value_bool
-        \bool_gset_true:N \g_cogsci_manualauthorformatting_bool } }, customauthors .default:n = true,
+  %% Only true and false are accepted; any other value is an error
+  customauthors .choice:,
+  customauthors / true .code:n = {
+    \bool_gset_true:N \g_cogsci_customauthors_set_bool
+    \bool_gset_true:N \g_cogsci_customauthors_value_bool
+    \bool_gset_true:N \g_cogsci_manualauthorformatting_bool },
+  customauthors / false .code:n = {
+    \bool_gset_true:N \g_cogsci_customauthors_set_bool
+    \bool_gset_false:N \g_cogsci_customauthors_value_bool
+    \bool_gset_false:N \g_cogsci_manualauthorformatting_bool },
+  customauthors .default:n = true,
 
   %% authblk: control authblk package loading (default: true)
-  %% authblk=true → load authblk, authblk=false → skip authblk
-  authblk .code:n = { \str_if_eq:nnTF { #1 } { false } { \bool_gset_true:N
-        \g_cogsci_manualauthorformatting_bool } { \bool_gset_false:N \g_cogsci_manualauthorformatting_bool
-      } }, authblk .default:n = true,
+  %% authblk=true → load authblk, authblk=false → skip authblk; any other value is an error
+  authblk .choice:,
+  authblk / true .code:n = { \bool_gset_false:N \g_cogsci_manualauthorformatting_bool },
+  authblk / false .code:n = { \bool_gset_true:N \g_cogsci_manualauthorformatting_bool },
+  authblk .default:n = true,
 
   %% type: submission type (default: fullpaper)
   %% type=fullpaper → standard full paper submission
   %% type=twopagesummary → two-page summary (forces deanonymization, omits "Abstract" heading)
-  type .choice:, type / fullpaper .code:n = { \bool_gset_false:N \g_cogsci_twopagesummary_bool },
-  type / twopagesummary .code:n = { \bool_gset_true:N \g_cogsci_twopagesummary_bool }, type
-  .initial:n = fullpaper,
+  type .choice:,
+  type / fullpaper .code:n = { \bool_gset_false:N \g_cogsci_twopagesummary_bool },
+  type / twopagesummary .code:n = { \bool_gset_true:N \g_cogsci_twopagesummary_bool },
+  type .initial:n = fullpaper,
 
   %% twopagesummary: shorthand for type=twopagesummary
-  twopagesummary .code:n = { \bool_gset_true:N \g_cogsci_twopagesummary_bool }, twopagesummary
-  .value_forbidden:n = true,
+  twopagesummary .code:n = { \bool_gset_true:N \g_cogsci_twopagesummary_bool },
+  twopagesummary .value_forbidden:n = true,
 
   %% anonymize: anonymous submission for review (default: true)
   %% Supports: anonymize, anonymize=true, anonymize=false
-  %% Note: the deprecated \cogscifinalcopy command can override this setting later in the preamble
-  anonymize .bool_gset:N = \g_cogsci_anonymize_bool, anonymize .default:n = true, anonymize
-  .initial:n = true,
+  anonymize .bool_gset:N = \g_cogsci_anonymize_bool,
+  anonymize .default:n = true,
+  anonymize .initial:n = true,
 
-  %% unknown: reject options cogsci does not define, naming the replacement for the removed `final`
-  %% Only \usepackage options reach this handler; class options apply only to keys that exist
-  unknown .code:n = { \str_if_eq:VnTF \l_keys_key_str { final } { \msg_error:nn { cogsci } {
-          removed-final } } { \msg_error:nnx { cogsci } { unknown-option } { \l_keys_key_str } } },
+  %% unknown: options the template does not define are errors; `final` names its replacement
+  unknown .code:n = {
+    \str_if_eq:VnTF \l_keys_key_str { final }
+      { \msg_error:nn { cogsci } { removed-final } }
+      { \msg_error:nnx { cogsci } { unknown-option } { \l_keys_key_str } } },
 
   %% hyperref: control automatic hyperref loading (default: true)
   %% Supports: hyperref, hyperref=true, hyperref=false
-  hyperref .bool_gset:N = \g_cogsci_hyperref_bool, hyperref .default:n = true,
+  hyperref .bool_gset:N = \g_cogsci_hyperref_bool,
+  hyperref .default:n = true,
 
   %% nohyperref: disable automatic hyperref loading (alias for hyperref=false)
-  nohyperref .code:n = { \bool_gset_false:N \g_cogsci_hyperref_bool }, nohyperref .value_forbidden:n
-  = true, } \ExplSyntaxOff
+  nohyperref .code:n = { \bool_gset_false:N \g_cogsci_hyperref_bool },
+  nohyperref .value_forbidden:n = true,
+}
+\ExplSyntaxOff
 
 %% Process options (with fallback for older LaTeX)
-\IfFormatAtLeastTF { 2022-06-01 }%
+\IfFormatAtLeastTF{2022-06-01}%
 { \ProcessKeyOptions [ cogsci ] }%
 { \RequirePackage { l3keys2e } \ProcessKeysOptions { cogsci } }
 
@@ -192,19 +223,67 @@
 \RequirePackage{newtxtext}
 \RequirePackage{newtxmath}
 
-%% Pre-configure biblatex for APA style
+%% Use the APA style for biblatex unless the document sets another style, and
+%% warn at the start of the document if the references or citations are not APA.
 \PassOptionsToPackage{style=apa}{biblatex}
+\def\cogsci@apa{apa}
+\def\cogsci@apawarning{\PackageWarningNoLine{cogsci}{biblatex is not using the APA style\MessageBreak
+    for both bibliography and citations. Use style=apa\MessageBreak
+    without conflicting bibstyle or citestyle overrides}}
+\def\cogsci@apacheck{\@ifpackageloaded{biblatex}{%
+    \ifx\blx@bbxfile\cogsci@apa\ifx\blx@cbxfile\cogsci@apa\else\cogsci@apawarning\fi
+    \else\cogsci@apawarning\fi}{}}
+\AddToHook{begindocument}[cogsci/apa]{\cogsci@apacheck}
 
-%% Pre-configure hyperref options (applied whether auto-loaded or manually loaded)
-\PassOptionsToPackage{hidelinks}{hyperref}
+%% Reference list: indent the second and later lines of each entry by 1/8 inch.
+%%
+%% xurl allows URLs to break between any two characters, so long DOIs and links
+%% do not run past the column. xurl must be loaded after biblatex to set
+%% biblatex's URL line breaks, so the template loads it after biblatex.
+\def\cogsci@biblatex{\setlength{\bibhang}{0.125in}}
+\@ifpackageloaded{biblatex}
+{\cogsci@biblatex\RequirePackage{xurl}}
+{\IfFormatAtLeastTF{2021-11-15}
+  {\AddToHook{package/biblatex/after}{\cogsci@biblatex\RequirePackage{xurl}}}
+  {\AddToHook{package/after/biblatex}{\cogsci@biblatex\RequirePackage{xurl}}}}
+\def\cogsci@biburlcheck{%
+  \ifnum\value{biburllcpenalty}=\z@\ifnum\value{biburlucpenalty}=\z@\ifnum\value{biburlnumpenalty}=\z@
+        \PackageWarningNoLine{cogsci}{Bibliography URLs break only at punctuation,\MessageBreak
+          since biblatex's URL break penalties are all 0.\MessageBreak
+          xurl sets them only when it is loaded after biblatex\MessageBreak
+          (or leave loading xurl to cogsci)}%
+      \fi\fi\fi}
+\AddToHook{begindocument/before}{\RequirePackage{xurl}\@ifpackageloaded{biblatex}{\cogsci@biburlcheck}{}}
+
+%% Links are not colored or boxed.
+\@ifpackageloaded{hyperref}
+{\hypersetup{hidelinks}}
+{\PassOptionsToPackage{hidelinks}{hyperref}}
 
 %%----------------------------------------------------------------------
 %% Package option pass-through
 %%----------------------------------------------------------------------
-%% Pre-configure optional packages that users may load.
-%% Disables protrusion to prevent characters from exceeding margin boundaries.
+%% The template does not load microtype. If microtype is loaded in the
+%% preamble, the template turns off protrusion so that text stays within the
+%% margins.
 
 \PassOptionsToPackage{protrusion=false}{microtype}
+\def\cogsci@microtype{\microtypesetup{protrusion=false}}
+\@ifpackageloaded{microtype}
+{\cogsci@microtype}
+{\IfFormatAtLeastTF{2021-11-15}
+  {\AddToHook{package/microtype/after}{\cogsci@microtype}}
+  {\AddToHook{package/after/microtype}{\cogsci@microtype}}}
+
+%%----------------------------------------------------------------------
+%% Captions and floats
+%%----------------------------------------------------------------------
+%% Set a 12pt (one line space) gap between a caption and its figure/table, and
+%% between a float and the text.
+\RequirePackage{caption}
+\captionsetup{skip=12pt,belowskip=0pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 4pt}
+\setlength{\dbltextfloatsep}{12pt plus 2pt minus 4pt}
 
 %%----------------------------------------------------------------------
 %% User commands: submission mode
@@ -222,6 +301,20 @@
   \msg_warning:nn { cogsci } { deprecated-finalcopy }
   \bool_gset_false:N \g_cogsci_anonymize_bool
 }
+%% Resolve anonymity once, before the PDF metadata and the author block use it.
+\bool_new:N \g_cogsci_frozen_anonymize_bool
+\msg_new:nnn { cogsci } { late-finalcopy }
+{ \iow_char:N\\cogscifinalcopy~must~be~used~before~begin-document;~anonymity~is~already~fixed. }
+\AddToHook { begindocument/before } [ cogsci/freeze ]
+{
+  \bool_if:NT \g_cogsci_twopagesummary_bool { \bool_gset_false:N \g_cogsci_anonymize_bool }
+  \bool_gset_eq:NN \g_cogsci_frozen_anonymize_bool \g_cogsci_anonymize_bool
+  \cs_gset_protected:Npn \cogscifinalcopy { \msg_error:nn { cogsci } { late-finalcopy } }
+}
+\DeclareHookRule { begindocument/before } { cogsci/freeze } { before } { cogsci/setup }
+%% Load hyperref before biblatex sets up its links, so citations and DOIs are links.
+\DeclareHookRule { begindocument/before } { cogsci/setup } { before } { biblatex }
+\@onlypreamble\cogscifinalcopy
 \ExplSyntaxOff
 
 %%----------------------------------------------------------------------
@@ -233,7 +326,7 @@
 \ExplSyntaxOn
 \cs_new_protected:Npn \__cogsci_show_author_or_anon:
 {
-  \bool_if:NTF \g_cogsci_anonymize_bool
+  \bool_if:NTF \g_cogsci_frozen_anonymize_bool
   { { \large \bfseries Anonymous~ CogSci~ submission } }
   { \@author }
 }
@@ -244,7 +337,7 @@
 %%----------------------------------------------------------------------
 %% Author/affiliation formatting (authblk)
 %%----------------------------------------------------------------------
-%% Loads authblk package unless customauthors option is set.
+%% Loads authblk unless manual author formatting is requested via customauthors or authblk=false.
 
 \ExplSyntaxOn
 \bool_if:NF \g_cogsci_manualauthorformatting_bool
@@ -267,18 +360,9 @@
 
 \setlength\oddsidemargin{-0.25in}
 
-% BOTTOM MARGIN / DESCENDER HANDLING
-% -----------------------------------
-% Problem: The last line's descenders (g, y, p, q, subscripts) extend below its
-% baseline. Without compensation, descenders would exceed the 9.25in text area.
-%
-% Solution: Reserve space for descenders via \maxdepth, then subtract from textheight.
-%   - \maxdepth: Maximum depth LaTeX allows for the last line on a page.
-%     Standard LaTeX sets this to 0.5\topskip, but since we set topskip≈0 (see below),
-%     we must set it explicitly.
-%   - 5pt accommodates: 10pt body (~3pt), 12pt headings (~3.6pt), 9pt footnotes (~2.7pt),
-%     plus buffer for subscripts and math.
-%   - textheight is reduced by maxdepth so total ink (baseline + descenders) fits in 9.25in.
+%% The last line of a column may extend at most \maxdepth (3pt) below
+%% \textheight, so \textheight is 9.25in minus 3pt and the last line's
+%% descenders stay within the 9.25in text area.
 \setlength\maxdepth{3pt}
 \setlength\textheight{9.25in}
 \addtolength\textheight{-\maxdepth}
@@ -292,22 +376,14 @@
 
 \setlength\topmargin{0in}
 
-% TOP MARGIN / FIRST LINE POSITIONING
-% ------------------------------------
-% Problem: By default, LaTeX's \topskip (10pt) pushes the first baseline down from
-% the top of the text area. This caused text to start ~3pt too low (measured at
-% 1.044in instead of 1.00in from page top).
-%
-% Solution: Set \topskip to effectively zero, so the first baseline aligns with
-% the top of the text area.
-%   - Using 0.01pt instead of exactly 0pt to avoid a known LaTeX output routine bug.
-%     (Leslie Lamport's bug list: "Setting \topskip to 0pt does weird things.")
-%   - This positions the first line's baseline at the text area top; ascenders
-%     extend upward from there into the top margin space.
+%% With \topskip close to zero, the top of the first line of a page or column
+%% (the height of its tallest character or box) is at the top of the text
+%% area, 1in from the top of the page. 0.01pt is used instead of 0pt to avoid
+%% a known LaTeX output routine bug.
+%% (Leslie Lamport's bug list: "Setting \topskip to 0pt does weird things.")
 \setlength\topskip{0.01pt}
 
 \setlength\footskip{0pt}
-%\setlength\footheight{0pt}
 
 \thispagestyle{empty}
 \pagestyle{empty}
@@ -388,30 +464,10 @@
 %%----------------------------------------------------------------------
 %% Section headings
 %%----------------------------------------------------------------------
-%% @startsection parameters:
-%%   beforeskip: negative = suppress indent on first para; |value| = space above
-%%   afterskip:  positive = space below; negative = run-in heading
-%%
-%% NOTE: When beforeskip is negative, plus/minus glue is also negated, so use negative values
-%%
-%% NB: Actual rendered space is NOT just the skip value.
-%% Font size transitions add extra space based on baselineskip differences.
-%%
-%% BEFORESKIP (body -> heading, switching to larger font):
-%%   actual_space = beforeskip + (heading_baselineskip - body_font_size)
-%%   To achieve 12pt above: beforeskip = 12pt - heading_baselineskip + 10pt
-%%
-%%   Level 1 (\Large):      12pt font, 15pt baselineskip => 12 - 15 + 10 = 7pt
-%%   Level 2 (\large):      11pt font, 13pt baselineskip => 12 - 13 + 10 = 9pt
-%%   Level 3 (\normalsize): 10pt font, 12pt baselineskip => 12 - 12 + 10 = 10pt
-%%
-%% AFTERSKIP (heading -> body, switching to smaller font):
-%%   actual_space = afterskip + (body_baselineskip - heading_font_size)
-%%   To achieve 3pt below: afterskip = 3pt - body_baselineskip + heading_font_size
-%%
-%%   Level 1 (\Large):  12pt font => 3 - 12 + 12 = 3pt
-%%   Level 2 (\large):  11pt font => 3 - 12 + 11 = 2pt
-%%   Level 3: uses negative afterskip for run-in style
+%% The instructions specify one line space (12pt) above each heading and 1/4
+%% line space (3pt) below first- and second-level headings; third-level
+%% headings run into their paragraph.
+%% NB: a negative skip above removes the indent of the subsequent paragraph.
 \def\section{\@startsection{section}{1}{\z@}%
   {-7pt plus -3pt minus -0pt}%    % 12pt above: 12 - (15 - 10) = 7pt
   {3pt plus 2pt minus 0pt}%       % 3pt below:  3 - (12 - 12) = 3pt
@@ -423,7 +479,7 @@
   {\large\bfseries\raggedright}}
 
 \def\subsubsection{\@startsection{subparagraph}{3}{\z@}%
-  {-9pt plus -3pt minus -0pt}%    % 12pt above: 12 - (12 - 10) = 10pt; however, for some reason, 9pt empirically fits better than 10pt
+  {-9pt plus -3pt minus -0pt}%    % 9pt, not 10pt: level 3 capitals are shorter, so this keeps the white space above near 12pt, as for levels 1 and 2
   {-1em}%                         % run-in heading (negative = inline with following text)
   {\normalsize\bfseries}}
 
@@ -501,8 +557,6 @@
 %% Font sizes
 %%----------------------------------------------------------------------
 %% Body text: 10pt with 12pt baselineskip
-%% Font size definitions (updated from LaTeX 2.09 \@setsize to LaTeX2e \@setfontsize)
-%% \@setfontsize takes 3 args: command name, font size, baselineskip
 
 \renewcommand\normalsize{\@setfontsize\normalsize{10}{12}}
 \renewcommand\small{\@setfontsize\small{9}{10}}
@@ -519,25 +573,50 @@
 %%----------------------------------------------------------------------
 %% Hyperref auto-loading
 %%----------------------------------------------------------------------
-%% Automatically load hyperref at end of preamble (begindocument/before hook).
-%% This follows hyperref documentation: "If you want to delay the loading,
-%% use the begindocument/before hook." Do NOT use begindocument or \AtBeginDocument.
-%%
-%% Requires LaTeX 2020-10-01 or later for hook support.
-%% On older LaTeX versions, hyperref is not auto-loaded; users must load it manually.
+%% Load hyperref at the end of the preamble (unless hyperref=false).
 
 \ExplSyntaxOn
-\IfFormatAtLeastTF { 2020-10-01 }
+\bool_if:NT \g_cogsci_hyperref_bool
 {
-  \bool_if:NT \g_cogsci_hyperref_bool
+  \AddToHook { begindocument/before } [ cogsci/setup ]
   {
-    \AddToHook { begindocument/before }
-    {
-      \@ifpackageloaded { hyperref } { } { \RequirePackage { hyperref } }
-    }
+    \@ifpackageloaded { hyperref } { } { \RequirePackage { hyperref } }
   }
 }
-{ } % No fallback: hyperref not auto-loaded on older LaTeX
+\ExplSyntaxOff
+
+%%----------------------------------------------------------------------
+%% PDF metadata
+%%----------------------------------------------------------------------
+%% When hyperref is loaded, the template sets the PDF title from \title unless
+%% pdftitle is already set. For an anonymous submission, it also sets the PDF
+%% author to "Anonymous".
+
+\def\cogsci@notitle{\@latex@error{No \noexpand\title given}\@ehc}% the kernel's default \@title
+\def\cogsci@newline#1{ #1}
+\def\cogsci@pdftitle{%
+  \ifx\@title\cogsci@notitle\else
+    \ifx\@pdftitle\@empty
+      \let\cogsci@pdfstringhook\pdfstringdefPreHook
+      \pdfstringdefDisableCommands{%
+        \let\\\cogsci@newline
+        \let\newline\cogsci@newline
+        \let\thanks\@gobble}%
+      \hypersetup{pdftitle={\@title\@empty}}%
+      \global\let\pdfstringdefPreHook\cogsci@pdfstringhook
+    \fi
+  \fi}
+
+\ExplSyntaxOn
+\AddToHook { begindocument/before } [ cogsci/setup ]
+{
+  \@ifpackageloaded { hyperref }
+  {
+    \cogsci@pdftitle
+    \bool_if:NT \g_cogsci_frozen_anonymize_bool { \hypersetup { pdfauthor = { Anonymous } } }
+  }
+  { }
+}
 \ExplSyntaxOff
 
 %%----------------------------------------------------------------------

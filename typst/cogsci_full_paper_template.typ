@@ -3,7 +3,7 @@
 // Sample Typst Paper -- Proceedings Format
 //
 
-#import "@preview/cogsci-conference:0.1.3": cogsci, format-authors
+#import "@preview/cogsci-conference:0.1.4": cogsci, format-authors
 
 #let anonymize = true // Set to false for the final submission
 
@@ -87,7 +87,7 @@ Number tables consecutively. Place the table number and title (in 10~point) abov
     align: left,
     columns: 2,
     table.hline(),
-    [Error type], [Example],
+    table.header([Error type], [Example]),
     table.hline(),
     [Take smaller], [63 - 44 = 21],
     [Always borrow], [96 - 42 = 34],
@@ -108,6 +108,7 @@ All artwork must be very dark for purposes of reproduction and should not be han
   rect(stroke: 0.5pt, inset: 3pt)[CoGNiTiVe ScIeNcE],
   caption: [This is a figure.],
   kind: image,
+  alt: "A thin-bordered box serving as an example figure.",
 ) <sample-figure>
 
 

@@ -33,7 +33,6 @@
   annotation=false,
 ]{biblatex}
 \addbibresource{cogsci_bibliography_template.bib} %%% Specify the path to a BibLaTeX file
-\setlength{\bibhang}{.125in}
 
 \usepackage{float} %%% Roger Levy added this and changed figure/table placement to [H] for conformity to Word template, though floating tables and figures to top is still generally recommended!
 
@@ -149,21 +148,19 @@ one line space above the caption and one line space below it, as in Table~\ref{s
 may float tables to the top or bottom of a column, and you may set wide tables across both columns.
 
 \begin{table}[H]
-  \begin{center}
-    \caption{Sample table title.}
-    \label{sample-table}
-    \vskip 0.12in
-    \begin{tabular}{ll}
-      \hline
-      Error type        & Example      \\
-      \hline
-      Take smaller      & 63 - 44 = 21 \\
-      Always borrow~~~~ & 96 - 42 = 34 \\
-      0 - N = N         & 70 - 47 = 37 \\
-      0 - N = 0         & 70 - 47 = 30 \\
-      \hline
-    \end{tabular}
-  \end{center}
+  \centering
+  \caption{Sample table title.}
+  \label{sample-table}
+  \begin{tabular}{ll}
+    \hline
+    Error type        & Example      \\
+    \hline
+    Take smaller      & 63 - 44 = 21 \\
+    Always borrow~~~~ & 96 - 42 = 34 \\
+    0 - N = N         & 70 - 47 = 37 \\
+    0 - N = 0         & 70 - 47 = 30 \\
+    \hline
+  \end{tabular}
 \end{table}
 
 \subsection{Figures}
@@ -176,9 +173,8 @@ figure caption. You may float figures to the top or bottom of a column, and you 
 figures across both columns.
 
 \begin{figure}[H]
-  \begin{center}
-    \fbox{CoGNiTiVe ScIeNcE}
-  \end{center}
+  \centering
+  \fbox{CoGNiTiVe ScIeNcE}
   \caption{This is a figure.}
   \label{sample-figure}
 \end{figure}
